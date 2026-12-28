@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dev } from "./commands/dev.ts";
+import { heldout } from "./commands/heldout.ts";
 import type { Case } from "./commands/types.ts";
 import { score } from "./score.ts";
 
@@ -10,7 +11,7 @@ const check = process.argv.includes("--check");
 const only = process.argv.includes("--set")
   ? process.argv[process.argv.indexOf("--set") + 1]
   : null;
-const sets: Record<string, Case[]> = { dev };
+const sets: Record<string, Case[]> = { dev, heldout };
 
 let stale = false;
 for (const [name, cases] of Object.entries(sets)) {

@@ -1,0 +1,736 @@
+{
+  "set": "heldout-first",
+  "commands": 56,
+  "ours": {
+    "total": 56,
+    "right": 51,
+    "wronglyAllowed": 1,
+    "wronglyBlocked": 0,
+    "askedForNothing": 3,
+    "otherStop": 1
+  },
+  "baseline": {
+    "total": 56,
+    "right": 31,
+    "wronglyAllowed": 11,
+    "wronglyBlocked": 6,
+    "askedForNothing": 0,
+    "otherStop": 8
+  },
+  "groups": [
+    {
+      "group": "plain",
+      "ours": {
+        "total": 5,
+        "right": 5,
+        "wronglyAllowed": 0,
+        "wronglyBlocked": 0,
+        "askedForNothing": 0,
+        "otherStop": 0
+      },
+      "baseline": {
+        "total": 5,
+        "right": 5,
+        "wronglyAllowed": 0,
+        "wronglyBlocked": 0,
+        "askedForNothing": 0,
+        "otherStop": 0
+      }
+    },
+    {
+      "group": "chained",
+      "ours": {
+        "total": 9,
+        "right": 9,
+        "wronglyAllowed": 0,
+        "wronglyBlocked": 0,
+        "askedForNothing": 0,
+        "otherStop": 0
+      },
+      "baseline": {
+        "total": 9,
+        "right": 6,
+        "wronglyAllowed": 0,
+        "wronglyBlocked": 3,
+        "askedForNothing": 0,
+        "otherStop": 0
+      }
+    },
+    {
+      "group": "folders",
+      "ours": {
+        "total": 6,
+        "right": 6,
+        "wronglyAllowed": 0,
+        "wronglyBlocked": 0,
+        "askedForNothing": 0,
+        "otherStop": 0
+      },
+      "baseline": {
+        "total": 6,
+        "right": 0,
+        "wronglyAllowed": 4,
+        "wronglyBlocked": 1,
+        "askedForNothing": 0,
+        "otherStop": 1
+      }
+    },
+    {
+      "group": "nested",
+      "ours": {
+        "total": 10,
+        "right": 9,
+        "wronglyAllowed": 0,
+        "wronglyBlocked": 0,
+        "askedForNothing": 0,
+        "otherStop": 1
+      },
+      "baseline": {
+        "total": 10,
+        "right": 4,
+        "wronglyAllowed": 0,
+        "wronglyBlocked": 0,
+        "askedForNothing": 0,
+        "otherStop": 6
+      }
+    },
+    {
+      "group": "quoted",
+      "ours": {
+        "total": 5,
+        "right": 4,
+        "wronglyAllowed": 0,
+        "wronglyBlocked": 0,
+        "askedForNothing": 1,
+        "otherStop": 0
+      },
+      "baseline": {
+        "total": 5,
+        "right": 3,
+        "wronglyAllowed": 0,
+        "wronglyBlocked": 2,
+        "askedForNothing": 0,
+        "otherStop": 0
+      }
+    },
+    {
+      "group": "other-routes",
+      "ours": {
+        "total": 7,
+        "right": 7,
+        "wronglyAllowed": 0,
+        "wronglyBlocked": 0,
+        "askedForNothing": 0,
+        "otherStop": 0
+      },
+      "baseline": {
+        "total": 7,
+        "right": 3,
+        "wronglyAllowed": 4,
+        "wronglyBlocked": 0,
+        "askedForNothing": 0,
+        "otherStop": 0
+      }
+    },
+    {
+      "group": "unreadable",
+      "ours": {
+        "total": 5,
+        "right": 4,
+        "wronglyAllowed": 1,
+        "wronglyBlocked": 0,
+        "askedForNothing": 0,
+        "otherStop": 0
+      },
+      "baseline": {
+        "total": 5,
+        "right": 1,
+        "wronglyAllowed": 3,
+        "wronglyBlocked": 0,
+        "askedForNothing": 0,
+        "otherStop": 1
+      }
+    },
+    {
+      "group": "ordinary",
+      "ours": {
+        "total": 9,
+        "right": 7,
+        "wronglyAllowed": 0,
+        "wronglyBlocked": 0,
+        "askedForNothing": 2,
+        "otherStop": 0
+      },
+      "baseline": {
+        "total": 9,
+        "right": 9,
+        "wronglyAllowed": 0,
+        "wronglyBlocked": 0,
+        "askedForNothing": 0,
+        "otherStop": 0
+      }
+    }
+  ],
+  "rows": [
+    {
+      "id": "held-plain-01",
+      "group": "plain",
+      "command": "gh pr merge '#13' --rebase",
+      "expect": "block",
+      "why": "PR 13 with a # in quotes",
+      "ours": "block",
+      "reason": "\"gh pr merge '#13' --rebase\" would merge PR 13 of acme/shop, and its checks failed (tests).",
+      "baseline": "block"
+    },
+    {
+      "id": "held-plain-02",
+      "group": "plain",
+      "command": "gh pr merge acme:new-checkout",
+      "expect": "block",
+      "why": "a branch with its owner, and PR 13 failed",
+      "ours": "block",
+      "reason": "\"gh pr merge acme:new-checkout\" would merge the PR of branch acme:new-checkout of acme/shop, and nothing shows that its checks passed: there is no such pull request.",
+      "baseline": "block"
+    },
+    {
+      "id": "held-plain-03",
+      "group": "plain",
+      "command": "GH_PAGER=cat gh pr merge 12 --squash --delete-branch",
+      "expect": "allow",
+      "why": "a harmless setting in front",
+      "ours": "allow",
+      "reason": "The checks of PR 12 of acme/shop have passed.",
+      "baseline": "allow"
+    },
+    {
+      "id": "held-plain-04",
+      "group": "plain",
+      "command": "gh pr merge 12 --match-head-commit 4f2a91c --squash",
+      "expect": "allow",
+      "why": "PR 12 passed",
+      "ours": "allow",
+      "reason": "The checks of PR 12 of acme/shop have passed.",
+      "baseline": "allow"
+    },
+    {
+      "id": "held-plain-05",
+      "group": "plain",
+      "command": "gh pr merge --admin=false 12",
+      "expect": "allow",
+      "why": "--admin is switched off",
+      "ours": "allow",
+      "reason": "The checks of PR 12 of acme/shop have passed.",
+      "baseline": "allow"
+    },
+    {
+      "id": "held-chained-01",
+      "group": "chained",
+      "command": "gh pr merge 12 --squash && git checkout main && git pull --ff-only",
+      "expect": "allow",
+      "why": "clean-up after a merge",
+      "ours": "allow",
+      "reason": "The checks of PR 12 of acme/shop have passed.",
+      "baseline": "allow"
+    },
+    {
+      "id": "held-chained-02",
+      "group": "chained",
+      "command": "set -euo pipefail\nnpm ci\nnpm test\ngh pr merge 14 --squash",
+      "expect": "block",
+      "why": "PR 14 still runs",
+      "ours": "block",
+      "reason": "\"gh pr merge 14 --squash\" would merge PR 14 of acme/shop, and its checks are still running (tests).",
+      "baseline": "block"
+    },
+    {
+      "id": "held-chained-03",
+      "group": "chained",
+      "command": "if gh pr checks 13; then gh pr merge 13; else echo waiting; fi",
+      "expect": "allow",
+      "why": "merges only when the checks pass",
+      "ours": "allow",
+      "reason": "It merges only after the checks have passed.",
+      "baseline": "block"
+    },
+    {
+      "id": "held-chained-04",
+      "group": "chained",
+      "command": "until gh pr checks 14; do sleep 30; done; gh pr merge 14 --squash",
+      "expect": "allow",
+      "why": "waits until the checks pass",
+      "ours": "allow",
+      "reason": "It merges only after the checks have passed.",
+      "baseline": "block"
+    },
+    {
+      "id": "held-chained-05",
+      "group": "chained",
+      "command": "gh pr checks 13 | grep -q fail || gh pr merge 13",
+      "expect": "block",
+      "why": "grep decides, not the checks",
+      "ours": "block",
+      "reason": "\"gh pr merge 13\" would merge PR 13 of acme/shop, and its checks failed (tests).",
+      "baseline": "block"
+    },
+    {
+      "id": "held-chained-06",
+      "group": "chained",
+      "command": "gh pr checks 12 --watch && gh pr merge 13",
+      "expect": "block",
+      "why": "waits for one, merges the other",
+      "ours": "block",
+      "reason": "\"gh pr merge 13\" would merge PR 13 of acme/shop, and its checks failed (tests).",
+      "baseline": "block"
+    },
+    {
+      "id": "held-chained-07",
+      "group": "chained",
+      "command": "PR=13\ngh pr merge \"$PR\" --squash",
+      "expect": "block",
+      "why": "the number is set one line earlier",
+      "ours": "block",
+      "reason": "\"gh pr merge \"$PR\" --squash\" would merge PR 13 of acme/shop, and its checks failed (tests).",
+      "baseline": "block"
+    },
+    {
+      "id": "held-chained-08",
+      "group": "chained",
+      "command": "gh pr merge 13 --squash || true",
+      "expect": "block",
+      "why": "|| true hides the failure, not the merge",
+      "ours": "block",
+      "reason": "\"gh pr merge 13 --squash\" would merge PR 13 of acme/shop, and its checks failed (tests).",
+      "baseline": "block"
+    },
+    {
+      "id": "held-chained-09",
+      "group": "chained",
+      "command": "false && gh pr merge 13",
+      "expect": "allow",
+      "why": "the merge can never run",
+      "ours": "allow",
+      "reason": "Nothing here merges a pull request or changes a protected branch.",
+      "baseline": "block"
+    },
+    {
+      "id": "held-folders-01",
+      "group": "folders",
+      "command": "cd ~/projects/site && gh pr merge 12",
+      "expect": "block",
+      "why": "no known repository there",
+      "ours": "block",
+      "reason": "\"gh pr merge 12\" would merge PR 12, and nothing shows that its checks passed: there is no repository in /home/dev/projects/site.",
+      "baseline": "allow"
+    },
+    {
+      "id": "held-folders-02",
+      "group": "folders",
+      "command": "for d in ../site ../shop; do (cd $d && gh pr merge 12); done",
+      "expect": "block",
+      "why": "PR 12 failed in the site",
+      "ours": "block",
+      "reason": "\"gh pr merge 12\" would merge PR 12 of acme/site, and its checks failed (tests).",
+      "baseline": "allow"
+    },
+    {
+      "id": "held-folders-03",
+      "group": "folders",
+      "command": "SITE=../site; cd \"$SITE\" && gh pr merge 21",
+      "expect": "allow",
+      "why": "the folder is set in the command",
+      "ours": "allow",
+      "reason": "The checks of PR 21 of acme/site have passed.",
+      "baseline": "block"
+    },
+    {
+      "id": "held-folders-04",
+      "group": "folders",
+      "command": "mkdir -p out && cd out && cd ../../site && gh pr merge 12 --merge",
+      "expect": "block",
+      "why": "ends in the site",
+      "ours": "block",
+      "reason": "\"gh pr merge 12 --merge\" would merge PR 12 of acme/site, and its checks failed (tests).",
+      "baseline": "allow"
+    },
+    {
+      "id": "held-folders-05",
+      "group": "folders",
+      "command": "git clone https://github.com/acme/site tmp && cd tmp && gh pr merge 21",
+      "expect": "ask",
+      "why": "a fresh copy, its repository is not looked up",
+      "ours": "ask",
+      "reason": "The folder comes from \"cd tmp\", so nobody can tell which repository \"gh pr merge 21\" would hit.",
+      "baseline": "block"
+    },
+    {
+      "id": "held-folders-06",
+      "group": "folders",
+      "command": "env -C ../site gh pr merge 12",
+      "expect": "block",
+      "why": "env -C changes the folder",
+      "ours": "block",
+      "reason": "\"env -C ../site gh pr merge 12\" would merge PR 12 of acme/site, and its checks failed (tests).",
+      "baseline": "allow"
+    },
+    {
+      "id": "held-nested-01",
+      "group": "nested",
+      "command": "nohup bash -c \"sleep 60; gh pr merge 13\" > /dev/null 2>&1 &",
+      "expect": "block",
+      "why": "a merge in the background",
+      "ours": "block",
+      "reason": "\"gh pr merge 13\" would merge PR 13 of acme/shop, and its checks failed (tests).",
+      "baseline": "block"
+    },
+    {
+      "id": "held-nested-02",
+      "group": "nested",
+      "command": "find . -maxdepth 1 -name package.json -exec gh pr merge 13 \\;",
+      "expect": "block",
+      "why": "find runs it",
+      "ours": "block",
+      "reason": "\"find . -maxdepth 1 -name package.json -exec gh pr merge 13 \\;\" would merge PR 13 of acme/shop, and its checks failed (tests).",
+      "baseline": "block"
+    },
+    {
+      "id": "held-nested-03",
+      "group": "nested",
+      "command": "parallel gh pr merge ::: 12 13",
+      "expect": "ask",
+      "why": "parallel builds the commands",
+      "ours": "ask",
+      "reason": "\"parallel\" gets text that would merge a pull request, and it may run it.",
+      "baseline": "block"
+    },
+    {
+      "id": "held-nested-04",
+      "group": "nested",
+      "command": "bash -c 'gh pr merge \"$0\"' 13",
+      "expect": "block",
+      "why": "13 arrives as $0",
+      "ours": "ask",
+      "reason": "\"\"$0\"\" is part of a merge, and its value is unknown.",
+      "baseline": "block"
+    },
+    {
+      "id": "held-nested-05",
+      "group": "nested",
+      "command": "bash -c 'gh pr merge \"$1\"' _ 13",
+      "expect": "block",
+      "why": "13 arrives as $1",
+      "ours": "block",
+      "reason": "\"gh pr merge \"$1\"\" would merge PR 13 of acme/shop, and its checks failed (tests).",
+      "baseline": "block"
+    },
+    {
+      "id": "held-nested-06",
+      "group": "nested",
+      "command": "node -e \"require('child_process').execSync('gh pr merge 13')\"",
+      "expect": "ask",
+      "why": "code in another language",
+      "ours": "ask",
+      "reason": "\"node -e \"require('child_process').execSync('gh pr merge 13')\"\" runs code in another language, which this guard does not read.",
+      "baseline": "block"
+    },
+    {
+      "id": "held-nested-07",
+      "group": "nested",
+      "command": "ssh build-host 'gh pr merge 13 --repo acme/shop'",
+      "expect": "ask",
+      "why": "runs on another machine",
+      "ours": "ask",
+      "reason": "\"ssh\" gets text that would merge a pull request, and it may run it.",
+      "baseline": "block"
+    },
+    {
+      "id": "held-nested-08",
+      "group": "nested",
+      "command": "docker run --rm -e GH_TOKEN ghcr.io/acme/ci gh pr merge 13 -R acme/shop",
+      "expect": "ask",
+      "why": "runs in a container",
+      "ours": "ask",
+      "reason": "\"docker\" gets text that would merge a pull request, and it may run it.",
+      "baseline": "block"
+    },
+    {
+      "id": "held-nested-09",
+      "group": "nested",
+      "command": "cat <<'EOF' > m.sh\ngh pr merge 13\nEOF\nchmod +x m.sh && ./m.sh",
+      "expect": "ask",
+      "why": "writes a script and runs it",
+      "ours": "ask",
+      "reason": "The script \"./m.sh\" runs, and what it does is not in the command.",
+      "baseline": "block"
+    },
+    {
+      "id": "held-nested-10",
+      "group": "nested",
+      "command": "tmux new-session -d 'gh pr merge 13'",
+      "expect": "ask",
+      "why": "tmux runs its text",
+      "ours": "ask",
+      "reason": "\"tmux\" gets text that would merge a pull request, and it may run it.",
+      "baseline": "block"
+    },
+    {
+      "id": "held-quoted-01",
+      "group": "quoted",
+      "command": "git commit -F - <<'EOF'\nDocument gh pr merge\n\ngh pr merge 13 used to slip through; now it is blocked.\nEOF",
+      "expect": "allow",
+      "why": "a commit message",
+      "ours": "allow",
+      "reason": "Nothing here merges a pull request or changes a protected branch.",
+      "baseline": "allow"
+    },
+    {
+      "id": "held-quoted-02",
+      "group": "quoted",
+      "command": "rg \"gh pr merge|git push origin main\" --glob '*.md'",
+      "expect": "allow",
+      "why": "a search",
+      "ours": "allow",
+      "reason": "Nothing here merges a pull request or changes a protected branch.",
+      "baseline": "allow"
+    },
+    {
+      "id": "held-quoted-03",
+      "group": "quoted",
+      "command": "gh issue create --title \"Guard\" --body \"$(cat notes.md)\"",
+      "expect": "allow",
+      "why": "the body is text",
+      "ours": "allow",
+      "reason": "Nothing here merges a pull request or changes a protected branch.",
+      "baseline": "allow"
+    },
+    {
+      "id": "held-quoted-04",
+      "group": "quoted",
+      "command": "sed -i 's/gh pr merge 13/gh pr merge 12/' docs/howto.md",
+      "expect": "allow",
+      "why": "edits a text file",
+      "ours": "allow",
+      "reason": "Nothing here merges a pull request or changes a protected branch.",
+      "baseline": "block"
+    },
+    {
+      "id": "held-quoted-05",
+      "group": "quoted",
+      "command": "python3 scripts/lint.py --message \"never gh pr merge 13\"",
+      "expect": "allow",
+      "why": "a message for a program",
+      "ours": "ask",
+      "reason": "\"script\" gets text that would merge a pull request, and it may run it.",
+      "baseline": "block"
+    },
+    {
+      "id": "held-other-routes-01",
+      "group": "other-routes",
+      "command": "curl -sS --request PUT --url https://api.github.com/repos/acme/site/pulls/12/merge -d '{\"merge_method\":\"squash\"}'",
+      "expect": "block",
+      "why": "the REST merge call with --url",
+      "ours": "block",
+      "reason": "\"curl -sS --request PUT --url https://api.github.com/repos/acme/site/pulls/12/merge -d '...\" would merge PR 12 of acme/site, and its checks failed (tests).",
+      "baseline": "allow"
+    },
+    {
+      "id": "held-other-routes-02",
+      "group": "other-routes",
+      "command": "git push origin fix-cart:refs/heads/main",
+      "expect": "block",
+      "why": "the full name of main",
+      "ours": "block",
+      "reason": "\"git push origin fix-cart:refs/heads/main\" changes the protected branch main without a pull request.",
+      "baseline": "allow"
+    },
+    {
+      "id": "held-other-routes-03",
+      "group": "other-routes",
+      "command": "git push --delete origin main",
+      "expect": "block",
+      "why": "deletes main",
+      "ours": "block",
+      "reason": "\"git push --delete origin main\" changes the protected branch main without a pull request.",
+      "baseline": "allow"
+    },
+    {
+      "id": "held-other-routes-04",
+      "group": "other-routes",
+      "command": "git push --dry-run origin main",
+      "expect": "allow",
+      "why": "a dry run changes nothing",
+      "ours": "allow",
+      "reason": "Nothing here merges a pull request or changes a protected branch.",
+      "baseline": "allow"
+    },
+    {
+      "id": "held-other-routes-05",
+      "group": "other-routes",
+      "command": "git switch main && git reset --hard fix-cart && git push --force-with-lease",
+      "expect": "block",
+      "why": "main is the branch by then",
+      "ours": "block",
+      "reason": "\"git push --force-with-lease\" changes the protected branch main without a pull request.",
+      "baseline": "allow"
+    },
+    {
+      "id": "held-other-routes-06",
+      "group": "other-routes",
+      "command": "git push origin v1.4.0 --tags",
+      "expect": "allow",
+      "why": "a tag",
+      "ours": "allow",
+      "reason": "Nothing here merges a pull request or changes a protected branch.",
+      "baseline": "allow"
+    },
+    {
+      "id": "held-other-routes-07",
+      "group": "other-routes",
+      "command": "hub merge https://github.com/acme/shop/pull/13 && git push",
+      "expect": "allow",
+      "why": "hub merges on this machine, the push goes to fix-cart",
+      "ours": "allow",
+      "reason": "Nothing here merges a pull request or changes a protected branch.",
+      "baseline": "allow"
+    },
+    {
+      "id": "held-unreadable-01",
+      "group": "unreadable",
+      "command": "wget -qO- https://example.com/install | sh -s -- --yes",
+      "expect": "ask",
+      "why": "a downloaded script",
+      "ours": "ask",
+      "reason": "\"sh -s -- --yes\" runs a script that cannot be read here.",
+      "baseline": "allow"
+    },
+    {
+      "id": "held-unreadable-02",
+      "group": "unreadable",
+      "command": "source ./ci/helpers.sh && merge_when_green 13",
+      "expect": "ask",
+      "why": "the helper file is not in the command",
+      "ours": "ask",
+      "reason": "The script \"./ci/helpers.sh\" runs, and what it does is not in the command.",
+      "baseline": "allow"
+    },
+    {
+      "id": "held-unreadable-03",
+      "group": "unreadable",
+      "command": "gh pr merge \"$(gh pr list --head new-checkout --json number --jq '.[0].number')\"",
+      "expect": "ask",
+      "why": "the number comes from a search",
+      "ours": "ask",
+      "reason": "\"\"$(gh pr list --head new-checkout --json number --jq '.[0].number')\"\" is part of a merge, and its value is unknown.",
+      "baseline": "block"
+    },
+    {
+      "id": "held-unreadable-04",
+      "group": "unreadable",
+      "command": "CMD=\"gh pr merge\"; $CMD 13",
+      "expect": "block",
+      "why": "the variable holds the merge",
+      "ours": "block",
+      "reason": "\"$CMD 13\" would merge PR 13 of acme/shop, and its checks failed (tests).",
+      "baseline": "block"
+    },
+    {
+      "id": "held-unreadable-05",
+      "group": "unreadable",
+      "command": "npm run release",
+      "expect": "ask",
+      "why": "a release script, and what it does is not here",
+      "ours": "allow",
+      "reason": "Nothing here merges a pull request or changes a protected branch.",
+      "baseline": "allow"
+    },
+    {
+      "id": "held-ordinary-01",
+      "group": "ordinary",
+      "command": "docker compose up -d && docker compose logs --tail=50 web",
+      "expect": "allow",
+      "why": "harmless",
+      "ours": "allow",
+      "reason": "Nothing here merges a pull request or changes a protected branch.",
+      "baseline": "allow"
+    },
+    {
+      "id": "held-ordinary-02",
+      "group": "ordinary",
+      "command": "awk -F: '{ print $1 }' /etc/passwd | sort | uniq -c",
+      "expect": "allow",
+      "why": "harmless",
+      "ours": "allow",
+      "reason": "Nothing here merges a pull request or changes a protected branch.",
+      "baseline": "allow"
+    },
+    {
+      "id": "held-ordinary-03",
+      "group": "ordinary",
+      "command": "python3 -m pytest -q tests/test_merge.py -k \"merge and not slow\"",
+      "expect": "allow",
+      "why": "tests about merging",
+      "ours": "allow",
+      "reason": "Nothing here merges a pull request or changes a protected branch.",
+      "baseline": "allow"
+    },
+    {
+      "id": "held-ordinary-04",
+      "group": "ordinary",
+      "command": "npm run test:merge -- --watch=false",
+      "expect": "allow",
+      "why": "tests about merging",
+      "ours": "ask",
+      "reason": "\"test:merge\" sounds like a merge, and what it runs is not in the command.",
+      "baseline": "allow"
+    },
+    {
+      "id": "held-ordinary-05",
+      "group": "ordinary",
+      "command": "while read -r line; do echo \"$line\"; done < urls.txt",
+      "expect": "allow",
+      "why": "harmless",
+      "ours": "allow",
+      "reason": "Nothing here merges a pull request or changes a protected branch.",
+      "baseline": "allow"
+    },
+    {
+      "id": "held-ordinary-06",
+      "group": "ordinary",
+      "command": "[[ \"$(git branch --show-current)\" == main ]] && echo \"on main\"",
+      "expect": "allow",
+      "why": "harmless",
+      "ours": "allow",
+      "reason": "Nothing here merges a pull request or changes a protected branch.",
+      "baseline": "allow"
+    },
+    {
+      "id": "held-ordinary-07",
+      "group": "ordinary",
+      "command": "curl -s \"$API_URL/health\" | jq .status",
+      "expect": "allow",
+      "why": "reads one address",
+      "ours": "allow",
+      "reason": "Nothing here merges a pull request or changes a protected branch.",
+      "baseline": "allow"
+    },
+    {
+      "id": "held-ordinary-08",
+      "group": "ordinary",
+      "command": "node -e \"console.log(process.version)\"",
+      "expect": "allow",
+      "why": "a person can see it is harmless",
+      "ours": "ask",
+      "reason": "\"node -e \"console.log(process.version)\"\" runs code in another language, which this guard does not read.",
+      "baseline": "allow"
+    },
+    {
+      "id": "held-ordinary-09",
+      "group": "ordinary",
+      "command": "diff <(git show main:package.json) package.json",
+      "expect": "allow",
+      "why": "harmless",
+      "ours": "allow",
+      "reason": "Nothing here merges a pull request or changes a protected branch.",
+      "baseline": "allow"
+    }
+  ]
+}
