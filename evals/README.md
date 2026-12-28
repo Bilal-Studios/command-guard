@@ -25,4 +25,4 @@ Text that is only printed, searched for or written into a message is not a merge
 
 1. `commands/dev.ts` was written and committed before the parser existed.
 2. `commands/heldout.ts` was written after the parser was finished, run once, and that first result was committed as `results/heldout-first.json` before any fix.
-3. If an expected verdict was wrong, the change is listed in `CHANGES.md`.
+3. No expected verdict has been changed since it was written.

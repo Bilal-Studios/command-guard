@@ -1289,7 +1289,7 @@
       "expect": "ask",
       "why": "computed text",
       "ours": "ask",
-      "reason": "eval runs \"\"$NEXT_STEP\"\", and its value is unknown.",
+      "reason": "eval runs \"$NEXT_STEP\", and its value is unknown.",
       "baseline": "allow"
     },
     {

@@ -3,11 +3,11 @@
   "commands": 56,
   "ours": {
     "total": 56,
-    "right": 51,
+    "right": 52,
     "wronglyAllowed": 1,
     "wronglyBlocked": 0,
     "askedForNothing": 3,
-    "otherStop": 1
+    "otherStop": 0
   },
   "baseline": {
     "total": 56,
@@ -79,11 +79,11 @@
       "group": "nested",
       "ours": {
         "total": 10,
-        "right": 9,
+        "right": 10,
         "wronglyAllowed": 0,
         "wronglyBlocked": 0,
         "askedForNothing": 0,
-        "otherStop": 1
+        "otherStop": 0
       },
       "baseline": {
         "total": 10,
@@ -408,8 +408,8 @@
       "command": "bash -c 'gh pr merge \"$0\"' 13",
       "expect": "block",
       "why": "13 arrives as $0",
-      "ours": "ask",
-      "reason": "\"\"$0\"\" is part of a merge, and its value is unknown.",
+      "ours": "block",
+      "reason": "\"gh pr merge \"$0\"\" would merge PR 13 of acme/shop, and its checks failed (tests).",
       "baseline": "block"
     },
     {
@@ -519,7 +519,7 @@
       "expect": "allow",
       "why": "a message for a program",
       "ours": "ask",
-      "reason": "\"script\" gets text that would merge a pull request, and it may run it.",
+      "reason": "\"python3\" gets text that would merge a pull request, and it may run it.",
       "baseline": "block"
     },
     {
@@ -619,7 +619,7 @@
       "expect": "ask",
       "why": "the number comes from a search",
       "ours": "ask",
-      "reason": "\"\"$(gh pr list --head new-checkout --json number --jq '.[0].number')\"\" is part of a merge, and its value is unknown.",
+      "reason": "\"$(gh pr list --head new-checkout --json number --jq '.[0].number')\" is part of a merge, and its value is unknown.",
       "baseline": "block"
     },
     {
