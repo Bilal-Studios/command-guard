@@ -255,7 +255,7 @@ export class Walker {
     text: string,
     from: { word: Span | null; source: Source; step: Step },
     states: State[],
-    newShell: boolean,
+    newShell: null | { args: Shell["args"] },
     input?: Input,
   ): Outcome {
     if (++this.depth > MAX_CALLS) throw new TooComplex("commands are nested too deeply");
@@ -273,7 +273,14 @@ export class Walker {
       const script = parse(text);
       const inside: Source = { text, place };
       if (!newShell) return this.script(script, states, inside, input);
-      return this.apart(states, (list) => this.script(script, list.map(freshShell), inside, input));
+      return this.apart(states, (list) =>
+        this.script(
+          script,
+          list.map((s) => freshShell(s, newShell.args)),
+          inside,
+          input,
+        ),
+      );
     } finally {
       this.depth--;
     }
@@ -565,9 +572,9 @@ export class Walker {
 }
 
 /** A new shell process keeps the folder and the exported variables only. */
-function freshShell(state: State): State {
+function freshShell(state: State, args: Shell["args"]): State {
   const { shell } = state;
   const vars: Shell["vars"] = {};
   for (const name of shell.exported) vars[name] = shell.vars[name] ?? null;
-  return withShell(state, { vars, functions: {}, aliases: {}, stack: [], previous: null });
+  return withShell(state, { vars, args, functions: {}, aliases: {}, stack: [], previous: null });
 }

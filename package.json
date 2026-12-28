@@ -19,6 +19,7 @@
     "command-guard": "bin/command-guard.ts"
   },
   "scripts": {
+    "try": "node scripts/try.ts",
     "dev": "vite --host 127.0.0.1 --port 4318",
     "build": "vite build",
     "typecheck": "tsc --noEmit",

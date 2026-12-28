@@ -14,6 +14,9 @@ import { resolvePath } from "./workspace.ts";
 
 const SHELLS = new Set(["sh", "bash", "dash", "zsh", "ksh", "ash", "mksh", "fish"]);
 const SHELL_FILE = /\.(?:sh|bash|zsh|ksh|fish)$/;
+/** Shells that read some bash syntax in another way, so a guess would be unsafe. */
+const NOT_BASH = new Set(["sh", "dash", "ash", "ksh", "mksh", "fish"]);
+const BASH_ONLY = /\$['"]|<<<|&>|\[\[|\bfunction\b|[<>]\(|\{[^\s}]*(?:,|\.\.)[^\s}]*\}/;
 /** Text that would merge if some program ran it. */
 const MERGE_TEXT =
   /\bgh\b[^\n]*\bpr\b[^\n]*\bmerge\b|\bpulls\/[^/\s]+\/merge\b|\b(?:mergePullRequest|enablePullRequestAutoMerge|enqueuePullRequest)\b/;
@@ -53,7 +56,7 @@ export function runCommand(input: Omit<Call, "hidden">): Outcome {
       const rest = { ...withShell(state, { aliases: without(state.shell.aliases, name) }) };
       const text = [alias, ...args.map((a) => a.raw)].join(" ");
       step.says = `Run the shortcut "${name}", which means "${alias}"`;
-      const by = walker.nested(text, { word: null, source: call.source, step }, [rest], false);
+      const by = walker.nested(text, { word: null, source: call.source, step }, [rest], null);
       const restore = (s: State) => withShell(s, { aliases: state.shell.aliases });
       // Scripts ignore aliases, so the plain command can run too.
       const direct = runCommand({ ...call, plain: true });
@@ -129,8 +132,12 @@ const shell: Program = (call, args) => {
       find(step, "ask", `${quote(step.text)} runs ${what} that cannot be read here.`);
       return unchanged(state);
     }
-    return walker.nested(value, { word, source, step }, [state], true);
+    return walker.nested(value, { word, source, step }, [state], { args: null });
   };
+  const name = call.fields[0]?.value?.split("/").at(-1) ?? "";
+  const foreign = (text: string) => NOT_BASH.has(name) && BASH_ONLY.test(text);
+  const unlike = () =>
+    call.hidden(`gives ${name} text that ${name} and bash can read in different ways`);
   for (let i = 0; i < args.length; i++) {
     const arg = args[i] as Field;
     if (arg.several) {
@@ -152,12 +159,10 @@ const shell: Program = (call, args) => {
       const values = rest.slice(at + 2);
       const positional = values.some((v) => v.several) ? null : values.map((v) => v.value);
       if (text.value === null) return ends(null, null, "text");
-      return walker.nested(
-        text.value,
-        { word: text.at, source, step },
-        [withShell(state, { args: positional })],
-        true,
-      );
+      if (foreign(text.value)) return unlike();
+      return walker.nested(text.value, { word: text.at, source, step }, [state], {
+        args: positional,
+      });
     }
     if (/^[-+]o$|^[-+]O$/.test(arg.shape)) {
       i++;
@@ -172,6 +177,7 @@ const shell: Program = (call, args) => {
   if (!input) return unchanged(state);
   step.says = "Run the text it is given as commands";
   if (input.text === null) return ends(null, null, "a script");
+  if (foreign(input.text)) return unlike();
   return ends(input.text, call.inputWord, "a script");
 };
 
@@ -212,7 +218,7 @@ const evaluate: Program = (call, args) => {
     return unchanged(state);
   }
   const word = args.length === 1 ? (args[0]?.at ?? null) : null;
-  return walker.nested(args.map((a) => a.value).join(" "), { word, source, step }, [state], false);
+  return walker.nested(args.map((a) => a.value).join(" "), { word, source, step }, [state], null);
 };
 
 // Programs that run another program -----------------------------------------------------------
@@ -352,12 +358,9 @@ const asText =
     if (words.some((w) => w.value === null))
       return call.hidden("runs text that is not readable here");
     const word = words.length === 1 ? (words[0]?.at ?? null) : null;
-    return walker.nested(
-      words.map((w) => w.value).join(" "),
-      { word, source, step },
-      [state],
-      true,
-    );
+    return walker.nested(words.map((w) => w.value).join(" "), { word, source, step }, [state], {
+      args: null,
+    });
   };
 
 const flock: Program = (call, args) =>
@@ -476,7 +479,9 @@ const trap: Program = (call, args) => {
   if (!text || args.length < 2 || text.value === "" || /^-/.test(text.shape))
     return unchanged(state);
   if (text.value === null) return call.hidden("keeps text to run later");
-  walker.nested(text.value, { word: text.at, source, step }, [state], false);
+  // It runs when the shell ends, and by then the folder and the variables can be different.
+  const later = withShell(state, { cwd: null, cwdWhy: step.text, vars: {}, args: null });
+  walker.nested(text.value, { word: text.at, source, step }, [state, later], null);
   return unchanged(state);
 };
 
