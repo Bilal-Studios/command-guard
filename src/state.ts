@@ -37,6 +37,8 @@ export interface Shell {
   aliases: Record<string, string>;
   /** $1, $2 … Null when they are not known. */
   args: (string | null)[] | null;
+  /** $0, when `bash -c text name` sets it. */
+  zero: string | null;
 }
 
 /** One way things can stand at some point of the command. */
@@ -67,6 +69,7 @@ export function startState(cwd: string): State {
       functions: {},
       aliases: {},
       args: null,
+      zero: null,
     },
     changes: {
       branches: {},

@@ -63,7 +63,17 @@ test("a trap runs at the end, maybe in another folder", () => {
 });
 test("sh reads some bash syntax differently", () => {
   expect(look(`sh -c "gh pr merge $'12'"`).verdict).toBe("ask");
+  expect(look("sh -c 'pushd ../site; gh pr merge 21'").verdict).toBe("ask");
 });
 test("arguments of bash -c do not leak out", () => {
   expect(look("f() { bash -c 'true' _ 12\ngh pr merge $1\n}\nf 21").verdict).toBe("block");
+});
+test("$0 of bash -c is known", () => {
+  expect(look(`bash -c 'gh pr merge "$0"' 13`).verdict).toBe("block");
+});
+test("text kept for later is not let through", () => {
+  expect(look("echo 'gh pr merge 13' | at now").verdict).toBe("ask");
+});
+test("an assignment can fail when its $( ) fails", () => {
+  expect(look('if ! x="$(popd)"; then gh pr merge 13; fi').verdict).toBe("block");
 });

@@ -255,7 +255,7 @@ export class Walker {
     text: string,
     from: { word: Span | null; source: Source; step: Step },
     states: State[],
-    newShell: null | { args: Shell["args"] },
+    newShell: null | Pick<Shell, "args" | "zero">,
     input?: Input,
   ): Outcome {
     if (++this.depth > MAX_CALLS) throw new TooComplex("commands are nested too deeply");
@@ -276,7 +276,7 @@ export class Walker {
       return this.apart(states, (list) =>
         this.script(
           script,
-          list.map((s) => freshShell(s, newShell.args)),
+          list.map((s) => freshShell(s, newShell)),
           inside,
           input,
         ),
@@ -341,7 +341,13 @@ export class Walker {
     if (node.words.length === 0) {
       let next = state;
       for (const [name, value] of assigned) next = setVar(next, name, value);
-      return assigned.length ? { ok: [next], fail: [] } : either(next);
+      // `x=$(cmd)` fails when cmd fails. A plain `x=1` cannot fail.
+      const plain =
+        node.redirects.length === 0 &&
+        node.assigns.every(
+          (a) => a.scripts.length === 0 && (a.value?.parts.flatMap(scriptsOf).length ?? 0) === 0,
+        );
+      return plain ? { ok: [next], fail: [] } : either(next);
     }
 
     const fields = node.words.flatMap((w) => this.fields(w, state, source));
@@ -473,6 +479,7 @@ export class Walker {
     }
     if (part.kind !== "var") return null;
     if (/^[1-9]$/.test(part.name)) return shell.args?.[Number(part.name) - 1] ?? null;
+    if (part.name === "0") return shell.zero;
     if (part.name === "PWD") return shell.cwd;
     if (part.name === "HOME" && !Object.hasOwn(shell.vars, "HOME")) return this.workspace.home;
     return Object.hasOwn(shell.vars, part.name) ? (shell.vars[part.name] ?? null) : null;
@@ -572,9 +579,16 @@ export class Walker {
 }
 
 /** A new shell process keeps the folder and the exported variables only. */
-function freshShell(state: State, args: Shell["args"]): State {
+function freshShell(state: State, given: Pick<Shell, "args" | "zero">): State {
   const { shell } = state;
   const vars: Shell["vars"] = {};
   for (const name of shell.exported) vars[name] = shell.vars[name] ?? null;
-  return withShell(state, { vars, args, functions: {}, aliases: {}, stack: [], previous: null });
+  return withShell(state, {
+    vars,
+    ...given,
+    functions: {},
+    aliases: {},
+    stack: [],
+    previous: null,
+  });
 }

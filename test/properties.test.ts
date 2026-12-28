@@ -16,9 +16,8 @@ function random(seed: number) {
   };
 }
 
-// biome-ignore lint/suspicious/noTemplateCurlyInString: shell text, not a template
 const PIECES =
-  "gh pr merge 12 13 | || & && ; ;; ( ) { } $( ` ' \" \\ \n < > << <<EOF EOF <( $ ${ } $(( )) [[ ]] if then elif else fi for in do done while until case esac function m() # ! = == ~ * ? [ ] $1 $@ $'\\x41 cd ../site bash -c eval xargs -I{} env sudo git push origin main --admin -R acme/site alias trap exit break curl | sh \u0001 é 🙂".split(
+  "gh pr merge 12 13 | || & && ; ;; ( ) { } $( ` ' \" \\ \n < > << <<EOF EOF <( $ $\u007b } $(( )) [[ ]] if then elif else fi for in do done while until case esac function m() # ! = == ~ * ? [ ] $1 $@ $'\\x41 cd ../site bash -c eval xargs -I{} env sudo git push origin main --admin -R acme/site alias trap exit break curl | sh \u0001 é 🙂".split(
     " ",
   );
 

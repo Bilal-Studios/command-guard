@@ -16,7 +16,8 @@ const SHELLS = new Set(["sh", "bash", "dash", "zsh", "ksh", "ash", "mksh", "fish
 const SHELL_FILE = /\.(?:sh|bash|zsh|ksh|fish)$/;
 /** Shells that read some bash syntax in another way, so a guess would be unsafe. */
 const NOT_BASH = new Set(["sh", "dash", "ash", "ksh", "mksh", "fish"]);
-const BASH_ONLY = /\$['"]|<<<|&>|\[\[|\bfunction\b|[<>]\(|\{[^\s}]*(?:,|\.\.)[^\s}]*\}/;
+const BASH_ONLY =
+  /\$['"]|<<<|&>|\[\[|\b(?:function|pushd|popd|source|declare|typeset|let|select|shopt|mapfile)\b|[<>]\(|\{[^\s}]*(?:,|\.\.)[^\s}]*\}/;
 /** Text that would merge if some program ran it. */
 const MERGE_TEXT =
   /\bgh\b[^\n]*\bpr\b[^\n]*\bmerge\b|\bpulls\/[^/\s]+\/merge\b|\b(?:mergePullRequest|enablePullRequestAutoMerge|enqueuePullRequest)\b/;
@@ -97,14 +98,17 @@ function other(call: Call, base: string, args: Field[]): Outcome {
   const { step, state } = call;
   const words = args.map((a) => a.shape);
   if (!TEXT_ONLY.has(base)) {
-    if (MERGE_TEXT.test(words.join(" ")) || words.some((w) => MERGE_TEXT.test(w))) {
+    const heard = [words.join(" "), ...words, call.input?.text ?? ""];
+    if (heard.some((text) => MERGE_TEXT.test(text))) {
       find(
         step,
         "ask",
         `${quote(base)} gets text that would merge a pull request, and it may run it.`,
       );
     } else if (RUNNERS.has(base)) {
-      const named = args.find(
+      const end = args.findIndex((a) => a.value === "--");
+      const tasks = end === -1 ? args : args.slice(0, end);
+      const named = tasks.find(
         (a) => /merge/i.test(a.shape) && !/^merge-?(?:reports?|conflicts?)/i.test(a.shape),
       );
       const open = args.find((a) => a.shape.startsWith(HOLE));
@@ -132,10 +136,10 @@ const shell: Program = (call, args) => {
       find(step, "ask", `${quote(step.text)} runs ${what} that cannot be read here.`);
       return unchanged(state);
     }
-    return walker.nested(value, { word, source, step }, [state], { args: null });
+    return walker.nested(value, { word, source, step }, [state], { args: null, zero: null });
   };
   const name = call.fields[0]?.value?.split("/").at(-1) ?? "";
-  const foreign = (text: string) => NOT_BASH.has(name) && BASH_ONLY.test(text);
+  const foreign = (text: string) => NOT_BASH.has(name) && (name === "fish" || BASH_ONLY.test(text));
   const unlike = () =>
     call.hidden(`gives ${name} text that ${name} and bash can read in different ways`);
   for (let i = 0; i < args.length; i++) {
@@ -162,6 +166,7 @@ const shell: Program = (call, args) => {
       if (foreign(text.value)) return unlike();
       return walker.nested(text.value, { word: text.at, source, step }, [state], {
         args: positional,
+        zero: rest[at + 1]?.value ?? null,
       });
     }
     if (/^[-+]o$|^[-+]O$/.test(arg.shape)) {
@@ -205,7 +210,7 @@ const language =
       );
       return unchanged(state);
     }
-    return other(call, "script", args);
+    return other(call, call.fields[0]?.raw ?? "", args);
   };
 
 const evaluate: Program = (call, args) => {
@@ -360,6 +365,7 @@ const asText =
     const word = words.length === 1 ? (words[0]?.at ?? null) : null;
     return walker.nested(words.map((w) => w.value).join(" "), { word, source, step }, [state], {
       args: null,
+      zero: null,
     });
   };
 
@@ -417,7 +423,7 @@ const popd: Program = (call, args) => {
   const { stack } = call.state.shell;
   const last = stack.at(-1);
   if (args.length > 0 || last === undefined) {
-    if (args.length === 0) return { ok: [], fail: [call.state] };
+    if (args.length === 0) return unchanged(call.state);
     return arrive(call, { ...known(""), value: null });
   }
   const to = last === null ? { ...known(""), value: null } : known(last);
@@ -556,6 +562,8 @@ const PROGRAMS = new Map<string, Program>([
   ["unbuffer", wrapper("")],
   ["busybox", wrapper("")],
   ["flock", flock],
+  ["at", (call) => call.hidden("keeps commands to run later")],
+  ["batch", (call) => call.hidden("keeps commands to run later")],
   ["xargs", xargs],
   ["find", findFiles],
   ["watch", asText("n interval", null)],
@@ -591,10 +599,10 @@ const PROGRAMS = new Map<string, Program>([
     "set",
     (call, args) =>
       args.some((a) => /^[^-+]|^--$/.test(a.shape))
-        ? unchanged(withShell(call.state, { args: null }))
+        ? unchanged(withShell(call.state, { args: null, zero: null }))
         : unchanged(call.state),
   ],
-  ["shift", ({ state }) => unchanged(withShell(state, { args: null }))],
+  ["shift", ({ state }) => unchanged(withShell(state, { args: null, zero: null }))],
   ["exit", leaves("shell")],
   ["return", leaves("call")],
   ["break", leaves("loop")],

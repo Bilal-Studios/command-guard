@@ -62,5 +62,6 @@ export type Finding = [verdict: Verdict, reason: string];
 /** The command as it goes into a sentence: on one line, and cut when it is long. */
 export const quote = (text: string): string => {
   const flat = text.replace(/\s*\\?\n\s*/g, " ");
+  if (/^"[^"]*"$/.test(flat)) return flat;
   return `"${flat.length > 90 ? `${flat.slice(0, 87)}...` : flat}"`;
 };
