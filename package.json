@@ -1,0 +1,41 @@
+{
+  "name": "command-guard",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Reads the shell command a coding agent wants to run and stops merges whose checks have not passed.",
+  "homepage": "https://proof.bilalstudio.com/command-guard/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Bilal-Studios/command-guard.git"
+  },
+  "type": "module",
+  "license": "MIT",
+  "packageManager": "pnpm@12.14.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "exports": "./src/index.ts",
+  "bin": {
+    "command-guard": "bin/command-guard.ts"
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1 --port 4318",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check .",
+    "format": "biome check --write .",
+    "test": "vitest run",
+    "evals": "node evals/run.ts",
+    "evals:check": "node evals/run.ts --check"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.9",
+    "@fontsource-variable/outfit": "5.3.1",
+    "@fontsource-variable/syne": "^5.3.0",
+    "@fontsource/space-mono": "5.3.1",
+    "@types/node": "26.6.11",
+    "typescript": "7.0.2",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
+  }
+}
