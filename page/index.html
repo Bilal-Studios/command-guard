@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Command Guard: what would this command really do?</title>
+    <meta
+      name="description"
+      content="Paste a shell command an AI coding agent wants to run. See each step, and whether it merges code whose checks have not passed."
+    />
+    <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#04040f" />
+    <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+    <link rel="alternate" type="text/plain" href="./llms.txt" title="Summary for AI agents" />
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <a class="skip" href="#command">Skip to the command box</a>
+    <header class="top">
+      <p class="name">Command Guard</p>
+      <nav aria-label="Page">
+        <a href="#results">Results</a>
+        <a href="#limits">Limits</a>
+        <a href="https://github.com/Bilal-Studios/command-guard">Code</a>
+      </nav>
+    </header>
+
+    <main>
+      <div class="intro">
+        <h1>What would this command really do?</h1>
+        <p>
+          An AI coding agent wants to run a command. Paste it here. The guard reads it without running
+          it, and stops it from merging code whose tests have not passed.
+        </p>
+      </div>
+
+      <div class="desk">
+        <section class="reader" aria-label="Command and verdict">
+          <div class="examples" role="group" aria-label="Examples" id="examples"></div>
+          <label for="command">Command the agent wants to run</label>
+          <div class="editor">
+            <pre id="paint" aria-hidden="true"></pre>
+            <textarea
+              id="command"
+              rows="1"
+              spellcheck="false"
+              autocomplete="off"
+              autocapitalize="off"
+              autocorrect="off"
+              maxlength="50000"
+              aria-describedby="where"
+            ></textarea>
+          </div>
+          <p class="where" id="where">It starts in the folder <code>/work/shop</code>.</p>
+
+          <div class="verdicts" id="verdicts">
+            <div class="verdict" id="ours">
+              <h2 id="word"></h2>
+              <p id="reason"></p>
+            </div>
+            <div class="simple" id="simple">
+              <h3>A simple check would say</h3>
+              <p class="simple-word" id="simple-word"></p>
+              <p id="simple-reason"></p>
+            </div>
+          </div>
+          <p class="sr" role="status" id="spoken"></p>
+
+          <h3 class="steps-title">Step by step</h3>
+          <ol class="steps" id="steps"></ol>
+        </section>
+
+        <aside class="world" aria-labelledby="world-h">
+          <h2 id="world-h">Pull requests</h2>
+          <p class="quiet">A pull request (PR) is a proposed change. These are made up. Change a test result and the verdict follows.</p>
+          <div id="world"></div>
+        </aside>
+      </div>
+
+      <section class="wide" id="results" aria-labelledby="results-h">
+        <h2 id="results-h">How often it is wrong</h2>
+        <div id="results-text"></div>
+        <div class="scroll" tabindex="0" role="region" aria-labelledby="results-h">
+          <table id="results-table"></table>
+        </div>
+        <p class="quiet">
+          The simple check is our own small script for comparison. It finds the first "gh pr merge" in the
+          text and looks up that one pull request in the starting folder. It cannot ask a person.
+        </p>
+        <h3>Every command it still gets wrong</h3>
+        <ul class="misses" id="misses"></ul>
+      </section>
+
+      <section class="wide split" id="limits">
+        <div>
+          <h2>What it cannot do</h2>
+          <ul class="plain">
+            <li>
+              It reads the command, not the programs the command starts. If <code>npm run release</code>
+              merges something, it does not see that.
+            </li>
+            <li>
+              It reads bash. Other shells differ in small ways. It asks a person about the differences it
+              knows.
+            </li>
+            <li>
+              It looks at the checks a moment before the merge. Someone can push new code in between.
+              Protected branches on GitHub stop that, so use both.
+            </li>
+            <li>
+              A label, a comment or a button on GitHub can also start a merge. It does not know the rules
+              of your repository.
+            </li>
+            <li>It catches mistakes. It is not a wall against a person who tries to get past it.</li>
+          </ul>
+        </div>
+        <div>
+          <h2>Where the idea comes from</h2>
+          <p>
+            Two public bug reports about the merge guard of Dreamshift, an open source app that runs coding
+            agents. We did not find or fix them.
+          </p>
+          <ul class="plain">
+            <li>
+              <a href="https://github.com/dreamshiftdev/dreamshift/issues/8048">Only the first of two merges is checked</a>,
+              reported by AbdulRaafaay, who also wrote
+              <a href="https://github.com/dreamshiftdev/dreamshift/pull/8051">a fix</a>.
+            </li>
+            <li>
+              <a href="https://github.com/dreamshiftdev/dreamshift/issues/7573">A merge after cd is checked in the wrong folder</a>,
+              reported by digvijay2003, who also wrote
+              <a href="https://github.com/dreamshiftdev/dreamshift/pull/8619">a fix</a>.
+            </li>
+          </ul>
+          <p>
+            Command Guard is separate work, written from scratch. It is not affiliated with Dreamshift.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <p>
+        Made by Bilal Alsaadi with coding agents. Plain code, no AI model inside. What you type stays in
+        this page.
+      </p>
+    </footer>
+    <noscript><p class="noscript">The command box needs JavaScript. The code and the results are on GitHub.</p></noscript>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

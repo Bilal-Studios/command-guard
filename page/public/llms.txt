@@ -1,0 +1,24 @@
+# Command Guard
+
+> Reads a shell command that an AI coding agent wants to run and answers allow, ask or block. It blocks merges of pull requests whose checks have not passed, also when they are hidden in a longer command. Plain code, no AI model. Not affiliated with Dreamshift.
+
+## What an agent may do
+
+| Action | Allowed |
+|---|---|
+| Type any command into the box on the page | Yes. It is only read, never run, and it stays in the browser |
+| Change the made-up test results on the page | Yes |
+| Run `pnpm try`, `pnpm test`, `pnpm evals` in the repository | Yes. No login or network needed |
+| Install the hook in someone's settings | Ask that person first |
+
+## Where things are
+
+- [README](https://github.com/Bilal-Studios/command-guard/blob/main/README.md): results, limits, hook setup, credits
+- [Test commands](https://github.com/Bilal-Studios/command-guard/tree/main/evals/commands) and [results](https://github.com/Bilal-Studios/command-guard/tree/main/evals/results)
+- [Rules for agents working on the code](https://github.com/Bilal-Studios/command-guard/blob/main/AGENTS.md)
+
+## Do not claim
+
+- That it makes an agent safe. It does not see what started programs or scripts do.
+- That it found or fixed the Dreamshift bugs. The credits are in the README.
+- That the results prove more than they do: the same people wrote the guard and the test commands.
